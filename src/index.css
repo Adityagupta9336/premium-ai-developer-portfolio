@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f3f0e9;
+  --color-paper-2: #e9e5da;
+  --color-ink: #0d0d0d;
+  --color-vermilion: #e63b1f;
+  --color-mute: #6d6a62;
+  --font-display: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+  --font-sans: "Inter Tight", "Noto Sans JP", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Times New Roman", serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-jp: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-vermilion);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-vermilion);
+    outline-offset: 4px;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+/* Paper grain — static, GPU-cheap */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-ink);
+}
+.outline-text-paper {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(243, 240, 233, 0.55);
+}
+
+/* Marquee */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee var(--marquee-speed, 40s) linear infinite;
+  will-change: transform;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* Scroll indicator */
+@keyframes scrollLine {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.scroll-line {
+  animation: scrollLine 2.2s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulseSoft {
+  50% {
+    opacity: 0.45;
+  }
+}
+.skeleton {
+  animation: pulseSoft 1.6s ease-in-out infinite;
+}
+
+/* Custom cursor (desktop only; element mounted only with fine pointer) */
+html.has-cursor,
+html.has-cursor a,
+html.has-cursor button,
+html.has-cursor [data-cursor] {
+  cursor: none;
+}
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cursor[data-state="view"] {
+  mix-blend-mode: normal;
+}
+.cursor-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  transition:
+    width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.3s;
+}
+.cursor[data-state="link"] .cursor-dot {
+  width: 46px;
+  height: 46px;
+}
+.cursor[data-state="view"] .cursor-dot {
+  width: 96px;
+  height: 96px;
+  background: var(--color-vermilion);
+}
+.cursor-label {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cursor[data-state="view"] .cursor-label {
+  opacity: 1;
+}
